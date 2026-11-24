@@ -43,7 +43,6 @@ public class GamePanel extends JPanel implements Runnable {
     public MapManager mapManager = new MapManager(this);
     public java.util.List<entity.Door> doors = new java.util.ArrayList<>();
 
-
     public float fadeAlpha = 0f;
     public boolean showDoorPrompt = false;
     public boolean showFurnacePrompt = false; 

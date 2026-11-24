@@ -19,6 +19,7 @@ public class BalinStoreUI {
     private final GamePanel gp;
     private final List<ShopItem> items = new ArrayList<>();
     private BufferedImage background;
+    private BufferedImage itemCard;
     private BufferedImage selectionLeft;
     private BufferedImage selectionRight;
     private Rectangle leftArrow;
@@ -52,6 +53,7 @@ public class BalinStoreUI {
         background = loadImage("/res/UI/Balin_Store.png");
         selectionLeft = loadImage("/res/UI/Balin_Store_SelectionL.png");
         selectionRight = loadImage("/res/UI/Balin_Store_SelectionR.png");
+        itemCard = loadImage("/res/UI/balinStoreCards.png");
     }
 
     private BufferedImage loadImage(String path) {
@@ -104,25 +106,30 @@ public class BalinStoreUI {
     }
 
     private void drawItemCards(Graphics2D g2) {
-        int cardWidth = Math.min(320, gp.screenWidth - 250);
+        int cardWidth = Math.min(280, gp.screenWidth - 250);
         int cardHeight = 100;
         int gap = 16;
-        int x = 120;
+        int x = 195;
         int startY = 60;
         for (int i = 0; i < items.size(); i++) {
             ShopItem item = items.get(i);
             int y = startY + i * (cardHeight + gap);
-            g2.setColor(new Color(45, 35, 25, 220));
-            g2.fillRoundRect(x, y, cardWidth, cardHeight, 16, 16);
-            g2.setColor(new Color(220, 190, 130));
-            g2.drawRoundRect(x, y, cardWidth, cardHeight, 16, 16);
+            if (itemCard != null) {
+                g2.drawImage(itemCard, x, y, cardWidth, cardHeight, null);
+            } else {
+                g2.setColor(new Color(45, 35, 25, 220));
+                g2.fillRoundRect(x, y, cardWidth, cardHeight, 16, 16);
+                g2.setColor(new Color(220, 190, 130));
+                g2.drawRoundRect(x, y, cardWidth, cardHeight, 16, 16);
+            }
             g2.setColor(Color.WHITE);
             g2.setFont(g2.getFont().deriveFont(Font.BOLD, 18f));
-            g2.drawString(item.name, x + 20, y + 30);
+            g2.drawString(item.name, x + 90, y + 30);
             g2.setFont(g2.getFont().deriveFont(Font.PLAIN, 14f));
-            g2.drawString("In stock: " + item.quantity, x + 20, y + 56);
-            g2.drawString("Price: " + item.price, x + 20, y + 80);
-            if (item.icon != null) g2.drawImage(item.icon, x + cardWidth - 76, y + 12, 64, 64, null);
+            g2.drawString("In stock: " + item.quantity, x + 90, y + 56);
+            g2.drawString("Price: " + item.price, x + 90, y + 80);
+
+            if (item.icon != null) g2.drawImage(item.icon, x + 10, y + 12, 64, 64, null);
         }
     }
 
