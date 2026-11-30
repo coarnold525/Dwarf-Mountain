@@ -15,10 +15,10 @@ import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.FontMetrics;
 import java.awt.event.MouseListener;
-import java.io.IOException;
 import java.util.Random;
 import javax.swing.JPanel;
 import tile.TileManager;
+import static Main.ActiveTab.*;
 
 import static UI.GameState.MAIN_MENU;
 
@@ -65,18 +65,8 @@ public class GamePanel extends JPanel implements Runnable {
     public final int worldWidth = tileSize * maxWorldCol;
     public final int worldHeight = tileSize * maxWorldRow;
 
-    // 0 = closed,
-    //  1 = inventory,
-    //  2 = crafting,
-    //  3 = pause,
-    //  4 = furnace,
-    //  5 = sleep,
-    //  6 = passout,
-    //  7 = Balin's Shop,
-    //  8 = Balin Interaction,
 
-    public int currentTab = 0;
-
+    public ActiveTab currentTab = CLOSED;
 
     //world seed
     public long worldSeed = 0;
@@ -154,7 +144,7 @@ public class GamePanel extends JPanel implements Runnable {
         items = new Item[100];
         mapItemsStorage.put("/res/maps/mountain01.txt", items);
 
-        currentTab = 0;
+        currentTab = ActiveTab.CLOSED;
         setupDoors();
     }
 
@@ -210,7 +200,7 @@ public class GamePanel extends JPanel implements Runnable {
 
             }
 
-            if(currentTab == 0){
+            if(currentTab == CLOSED){
                 //update in-game time every 20 seconds
                 if(clock >= 20000000000L){
                     t.updateTime();
@@ -242,7 +232,7 @@ public class GamePanel extends JPanel implements Runnable {
             autoSaveTimer = 0;
         }
 
-        if (currentTab == 3) return;
+        if (currentTab == PAUSE) return;
 
         //update npcs
         balin.update();
@@ -353,7 +343,7 @@ public class GamePanel extends JPanel implements Runnable {
             showFurnacePrompt = true;
             if(keyH.interactPressed){
                 keyH.interactPressed = false;
-                currentTab = 4;
+                currentTab = FURNACE;
             }
         }else{
             showFurnacePrompt = false;
@@ -401,7 +391,7 @@ public class GamePanel extends JPanel implements Runnable {
             if(keyH.interactPressed){
                 keyH.interactPressed = false;
                 //
-                currentTab = 5; // sleep screen
+                currentTab = SLEEP; // sleep screen
             }
         }else{
             showSleepPrompt = false;
@@ -475,21 +465,22 @@ public class GamePanel extends JPanel implements Runnable {
             g2.drawString(prompt, screenWidth / 2 - fm.stringWidth(prompt) / 2, screenHeight - 97);
         }
 
-        if(currentTab == 4){
+        if(currentTab == FURNACE){
             ui.drawFurnaceUI(g2);
         }
-        if(currentTab == 5){
+        if(currentTab == SLEEP){
             ui.drawSleepScreen(g2);
         }
-        if(currentTab == 6){
+        if(currentTab == PASSOUT){
             ui.drawPassoutScreen(g2);
         }
-        if(currentTab == 7){
+        if(currentTab == BALINS_SHOP){
             ui.openBalinsShop(g2);
         }
-        if (currentTab > 0 && currentTab < 4) ui.draw(g2);
 
-        if(currentTab == 8){
+        if (currentTab != INVENTORY || currentTab != CRAFTING || currentTab != PAUSE) ui.draw(g2);
+
+        if(currentTab == BALIN_INTERACTION){
             balinInteractionUI.balinInteraction(g2);
         }
 
@@ -516,7 +507,7 @@ public class GamePanel extends JPanel implements Runnable {
     }
 
     private void drawHud(java.awt.Graphics2D g2) {
-        if (!showHud || currentTab != 0) {
+        if (!showHud || currentTab != CLOSED) {
             return;
         }
         //time overlay
@@ -638,7 +629,7 @@ public class GamePanel extends JPanel implements Runnable {
     }
 
     public String getSelectedHotbarPlaceableItem() {
-        if (currentTab != 0 || !showHud || showSaveScreen) return null;
+        if (currentTab != CLOSED || !showHud || showSaveScreen) return null;
 
         int slot = player.currentHotbarSlot;
         int[] slots = ui.getSlotItems();
@@ -681,7 +672,7 @@ public class GamePanel extends JPanel implements Runnable {
             //spawn player at entrance of mountain and skip to next morning
             player.worldX = 250 * tileSize;
             player.worldY = 64 * tileSize;
-            currentTab = 6; // passout screen
+            currentTab = PASSOUT; // passout screen
 
             t.hour = 6;
             t.day++;
@@ -867,7 +858,7 @@ public class GamePanel extends JPanel implements Runnable {
             // System.out.println("FOUND REGISTER");
             showBalinsShopPrompt = true;
             if (keyH.interactPressed) {
-                 keyH.interactPressed = false; currentTab = 7; 
+                 keyH.interactPressed = false; currentTab = BALINS_SHOP;
             }
         } else {
             showBalinsShopPrompt = false;
@@ -893,7 +884,7 @@ public class GamePanel extends JPanel implements Runnable {
         if (Math.abs(col - balinCol) <= 1 && Math.abs(row - balinRow) <= 1) {
             if (keyH.interactPressed) {
                 keyH.interactPressed = false;
-                currentTab = 8; // Balin Interaction
+                currentTab = BALIN_INTERACTION; // Balin Interaction
             }
         }
 

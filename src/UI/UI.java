@@ -2,6 +2,7 @@ package UI;
 
 import Main.GamePanel;
 import Main.KeyHandler;
+import Main.ActiveTab;
 import UI.InteractionUIs.BalinInteractionUI;
 import entity.Player;
 import java.awt.Color;
@@ -14,6 +15,10 @@ import java.awt.image.BufferedImage;
 import java.io.IOException;
 
 public class UI {
+    private static final ActiveTab[] TAB_VALUES = {
+            ActiveTab.INVENTORY, ActiveTab.CRAFTING, ActiveTab.PAUSE
+    };
+
     //inventory fields
     private static final int INV_COLS = 9;
     private static final int inventory_level = 1;
@@ -192,13 +197,13 @@ public class UI {
 
     public void draw(Graphics2D g2) {
         switch (gp.currentTab) {
-            case 1:
+            case INVENTORY:
                 drawInventory(g2);
                 break;
-            case 2:
+            case CRAFTING:
                 drawCrafting(g2);
                 break;
-            case 3:
+            case PAUSE:
                 drawPauseMenu(g2);
                 break;
         }
@@ -215,7 +220,7 @@ public class UI {
         for (int i = 0; i < tabs.length; i++) {
             tabRects[i] = new Rectangle(60 + i * 90, 55, 80, 30);
 
-            if (gp.currentTab == i + 1) {
+            if (gp.currentTab == TAB_VALUES[i]) {
                 g2.setColor(new Color(80, 80, 80, 220));
             } else {
                 g2.setColor(new Color(40, 40, 40, 220));
@@ -453,40 +458,40 @@ public class UI {
     }
 
     public void handleClick(int mouseX, int mouseY) {
-        if (gp.currentTab == 7) {
+        if (gp.currentTab == ActiveTab.BALINS_SHOP) {
             balinStoreUI.handleClick(mouseX, mouseY);
             return;
         }
-        if (gp.currentTab == 6 && passoutOkButton != null && passoutOkButton.contains(mouseX, mouseY)) {
-            gp.currentTab = 0;
+        if (gp.currentTab == ActiveTab.PASSOUT && passoutOkButton != null && passoutOkButton.contains(mouseX, mouseY)) {
+            gp.currentTab = ActiveTab.CLOSED;
             return;
         }
-        if (gp.currentTab == 3 && exitButton != null && exitButton.contains(mouseX, mouseY)) {
+        if (gp.currentTab == ActiveTab.PAUSE && exitButton != null && exitButton.contains(mouseX, mouseY)) {
             gp.saveManager.save();
             gp.gameState = GameState.MAIN_MENU;
-            gp.currentTab = 0;
+            gp.currentTab = ActiveTab.CLOSED;
             return;
         }
         // Balin dialogue skip/next button
-        if (gp.currentTab == 8 && skipButton.contains(mouseX, mouseY)) {
+        if (gp.currentTab == ActiveTab.BALIN_INTERACTION && skipButton.contains(mouseX, mouseY)) {
             if(!gp.player.hasTalkedToBalin){
                 balinDialogueIndex++;
                 if (balinDialogueIndex >= 6) {
                     gp.player.hasTalkedToBalin = true;
                     dailyBalinDialogueIndex++;
                     balinDialogueIndex = 0;
-                    gp.currentTab = 0;
+                    gp.currentTab = ActiveTab.CLOSED;
                 }
             }else{
                 //any interaction after first meeting sends player to the main game
                 dailyBalinDialogueIndex++;
                 balinRegularDialogue = "";
-                gp.currentTab = 0;
+                gp.currentTab = ActiveTab.CLOSED;
             }
             return;
         }
         // Furnace smelt slot selection
-        if (gp.currentTab == 4 && smeltSlotRects != null) {
+        if (gp.currentTab == ActiveTab.FURNACE && smeltSlotRects != null) {
             for (int i = 0; i < smeltSlotRects.length; i++) {
                 if (smeltSlotRects[i].contains(mouseX, mouseY)) {
                     selectedSmeltIndex = (selectedSmeltIndex == i) ? -1 : i;
@@ -516,17 +521,17 @@ public class UI {
                 return;
             }
         }
-        if(gp.currentTab == 5){
+        if(gp.currentTab == ActiveTab.SLEEP){
             // Sleep screen buttons
             Rectangle yesButton = new Rectangle(70, 180, 100, 40);
             Rectangle noButton = new Rectangle(180, 180, 100, 40);
             if (yesButton.contains(mouseX, mouseY)) {
                 // Player.health = Player.maxHealth;
                 gp.t.setToMorning();
-                gp.currentTab = 0;
+                gp.currentTab = ActiveTab.CLOSED;
                 return;
             } else if (noButton.contains(mouseX, mouseY)) {
-                gp.currentTab = 0;
+                gp.currentTab = ActiveTab.CLOSED;
                 return;
             }
         }
@@ -535,7 +540,7 @@ public class UI {
         // events rather than the plain click handler here.
 
         // Crafting slot selection
-        if (gp.currentTab == 2 && craftSlotRects != null) {
+        if (gp.currentTab == ActiveTab.CRAFTING && craftSlotRects != null) {
             for (int i = 0; i < craftSlotRects.length; i++) {
                 if (craftSlotRects[i].contains(mouseX, mouseY)) {
                     selectedCraftIndex = (selectedCraftIndex == i) ? -1 : i; // toggle
@@ -569,7 +574,7 @@ public class UI {
         if (tabRects == null) return;
         for (int i = 0; i < tabRects.length; i++) {
             if (tabRects[i] != null && tabRects[i].contains(mouseX, mouseY)) {
-                gp.currentTab = i + 1;
+                gp.currentTab = TAB_VALUES[i];
                 selectedCraftIndex = -1; // reset selection on tab switch
             }
         }
@@ -577,10 +582,10 @@ public class UI {
 
     // --- Inventory drag-and-drop handlers ---
     // Wire these to mousePressed/mouseDragged/mouseReleased on gp, guarded by
-    // gp.currentTab == 1, so they only run while the inventory screen is open.
+    // ActiveTab.INVENTORY, so they only run while the inventory screen is open.
 
     public void handleInventoryPress(int mx, int my) {
-        if (gp.currentTab != 1 || inventorySlotRects == null) return;
+        if (gp.currentTab != ActiveTab.INVENTORY || inventorySlotRects == null) return;
         if (!slotsInit) initInventorySlots();
 
         for (int slot = 0; slot < inventorySlotRects.length; slot++) {
@@ -625,10 +630,10 @@ public class UI {
             String itemName = inventoryItemNames[heldItemIndex];
             if (itemName.equals("Furnace")) {
                 gp.startPlacement("furnace");
-                gp.currentTab = 0; // Close inventory
+                gp.currentTab = ActiveTab.CLOSED; // Close inventory
             } else if (itemName.equals("Stone Bed")) {
                 gp.startPlacement("stoneBed");
-                gp.currentTab = 0; // Close inventory
+                gp.currentTab = ActiveTab.CLOSED; // Close inventory
             }
         } else {
             // Swap whatever is in the target slot (if anything) with the held item

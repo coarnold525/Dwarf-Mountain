@@ -45,14 +45,14 @@ public class KeyHandler implements KeyListener, MouseListener, MouseMotionListen
         if (code == KeyEvent.VK_A) leftPressed = true;
         if (code == KeyEvent.VK_D) rightPressed = true;
         if (code == KeyEvent.VK_E){
-            if(gp.currentTab == 0){
-                gp.currentTab = 1;
-            }else if(gp.currentTab == 8){
+            if(gp.currentTab == ActiveTab.CLOSED){
+                gp.currentTab = ActiveTab.INVENTORY;
+            }else if(gp.currentTab == ActiveTab.BALIN_INTERACTION){
                 Player.hasTalkedToBalin = true;
-                gp.currentTab = 0;
+                gp.currentTab = ActiveTab.CLOSED;
             }
             else{
-                gp.currentTab = 0;
+                gp.currentTab = ActiveTab.CLOSED;
             }
         }
         if (code == KeyEvent.VK_F){
@@ -77,21 +77,21 @@ public class KeyHandler implements KeyListener, MouseListener, MouseMotionListen
                 gp.cancelPlacement();
                 return;
             }
-            else if(gp.currentTab == 6){
+            else if(gp.currentTab == ActiveTab.PASSOUT){
                 return;
             }
             
-            else if (gp.currentTab == 4) { //check if inside furnace ui, if true returns to gameplay tab (0)
-                gp.currentTab = 0; 
+            else if (gp.currentTab == ActiveTab.FURNACE) { //check if inside furnace ui, if true returns to gameplay tab (0)
+                gp.currentTab = ActiveTab.CLOSED;
             }
-            else if(gp.currentTab == 8){//check if inside balin ui, if yes set hasTalkedToBalin to true
+            else if(gp.currentTab == ActiveTab.BALIN_INTERACTION){//check if inside balin ui, if yes set hasTalkedToBalin to true
                 Player.hasTalkedToBalin = true;
-                gp.currentTab = 0;
+                gp.currentTab = ActiveTab.CLOSED;
             }
-            else if (gp.currentTab == 0) {
-                gp.currentTab = 3;
+            else if (gp.currentTab == ActiveTab.CLOSED) {
+                gp.currentTab = ActiveTab.PAUSE;
             } else {
-                gp.currentTab = 0;
+                gp.currentTab = ActiveTab.CLOSED;
             }
             gp.repaint();
         }
@@ -138,7 +138,7 @@ public class KeyHandler implements KeyListener, MouseListener, MouseMotionListen
         // The selected hotbar slot controls the placement preview. Only consume
         // the click when it actually places an item; other clicks keep their
         // normal gameplay behavior.
-        if (e.getButton() == MouseEvent.BUTTON1 && gp.currentTab == 0) {
+        if (e.getButton() == MouseEvent.BUTTON1 && gp.currentTab == ActiveTab.CLOSED) {
             String selectedPlaceable = gp.getSelectedHotbarPlaceableItem();
             if (selectedPlaceable != null) {
                 if (e.getY() >= 500 && e.getY() < 560 && e.getX() >= 150 && e.getX() < 600) {
@@ -149,26 +149,26 @@ public class KeyHandler implements KeyListener, MouseListener, MouseMotionListen
         }
 
         // Handle placement mode clicks
-        if (gp.currentTab == 1) {
+        if (gp.currentTab == ActiveTab.INVENTORY) {
             gp.ui.handleClick(e.getX(), e.getY());       // Check if a tab was clicked
-            if (gp.currentTab == 1) {                    // Only handle inventory if we didn't switch tabs
+            if (gp.currentTab == ActiveTab.INVENTORY) {                    // Only handle inventory if we didn't switch tabs
                 gp.ui.handleInventoryPress(e.getX(), e.getY());
             }
             return;
         }
 
-        if (gp.currentTab == 1) {
+        if (gp.currentTab == ActiveTab.INVENTORY) {
             gp.ui.handleInventoryPress(e.getX(), e.getY());
             return;
         }
-        if (gp.currentTab == 7) {
+        if (gp.currentTab == ActiveTab.BALINS_SHOP) {
             if (e.getButton() == MouseEvent.BUTTON1) {
                 gp.ui.handleClick(e.getX(), e.getY());
                 gp.ui.updateCount();
             }
             return;
         }
-        if (gp.currentTab > 0) {
+        if (gp.currentTab != ActiveTab.CLOSED) {
             gp.ui.handleClick(e.getX(), e.getY());
             return;
         }
@@ -191,7 +191,7 @@ public class KeyHandler implements KeyListener, MouseListener, MouseMotionListen
     @Override
     public void mouseReleased(MouseEvent e) {
 
-        if (gp.currentTab == 1) {
+        if (gp.currentTab == ActiveTab.INVENTORY) {
             gp.ui.handleInventoryRelease(e.getX(), e.getY());
             return;
         }
@@ -213,7 +213,7 @@ public class KeyHandler implements KeyListener, MouseListener, MouseMotionListen
     public void mouseDragged(MouseEvent e) {
         gp.updateMousePosition(e.getX(), e.getY());
 
-        if (gp.currentTab == 1) {
+        if (gp.currentTab == ActiveTab.INVENTORY) {
             gp.ui.handleInventoryDrag(e.getX(), e.getY());
         }
     }

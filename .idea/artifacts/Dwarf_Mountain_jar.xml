@@ -1,0 +1,10 @@
+<component name="ArtifactManager">
+  <artifact type="jar" name="Dwarf Mountain:jar">
+    <output-path>$PROJECT_DIR$/classes/artifacts/Dwarf_Mountain_jar</output-path>
+    <root id="archive" name="Dwarf Mountain.jar">
+      <element id="module-output" name="Dwarf Mountain" />
+      <element id="library" level="module" name="oracleJdk-25/lib/jrt-fs.jar" module-name="Dwarf Mountain" />
+      <element id="library" level="module" name="jrt-fs.jar" module-name="Dwarf Mountain" />
+    </root>
+  </artifact>
+</component>

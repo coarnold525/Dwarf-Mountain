@@ -1,5 +1,6 @@
 package entity;
 
+import Main.ActiveTab;
 import Main.GamePanel;
 import Main.KeyHandler;
 import java.awt.Graphics2D;
@@ -111,10 +112,10 @@ public class Player extends Entity {
         // -------------------------
         // INVENTORY LOCK
         // -------------------------
-        if (gp.currentTab == 1) {
+        if (gp.currentTab == ActiveTab.INVENTORY) {
             if (keyH.invPressed) {
                 System.out.println("Player paused");
-                gp.currentTab = 0;
+                gp.currentTab = ActiveTab.CLOSED;
                 keyH.invPressed = false;
             }
             return;
@@ -123,18 +124,18 @@ public class Player extends Entity {
         // -------------------------
         // CRAFTING UPDATE
         //--------------------------
-        if (gp.currentTab == 2) {
+        if (gp.currentTab == ActiveTab.CRAFTING) {
             if (keyH.craftPressed) {
                 System.out.println("Player paused");
-                gp.currentTab = 0;
+                gp.currentTab = ActiveTab.CLOSED;
                 keyH.craftPressed = false;
             }
             return;
         }
-        if(gp.currentTab == 4){
+        if(gp.currentTab == ActiveTab.FURNACE){
             return; // prevent player movement when furnace UI is open
         }
-        if(gp.currentTab == 6){
+        if(gp.currentTab == ActiveTab.PASSOUT){
             return; // prevent player movement when passout screen is open
         }
 
@@ -212,12 +213,12 @@ public class Player extends Entity {
         // INVENTORY TOGGLE
         // -------------------------
         if (keyH.invPressed) {
-            gp.currentTab = 1;
+            gp.currentTab = ActiveTab.INVENTORY;
             keyH.invPressed = false;
         }
         //Crafting toggle
         if (keyH.craftPressed) {
-            gp.currentTab = 2;
+            gp.currentTab = ActiveTab.CRAFTING;
             keyH.craftPressed = false;
         }
 
