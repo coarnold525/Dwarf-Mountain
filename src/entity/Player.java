@@ -47,8 +47,8 @@ public class Player extends Entity {
     public static int stoneBed = 1;
 
     //tools
-    public static boolean ironPickaxe = false;
-    public static boolean goldPickaxe = false;
+    public static int pickaxeLevel = 1;
+
 
     //interactions with npcs
     public static boolean hasTalkedToBalin = false;
@@ -107,8 +107,22 @@ public class Player extends Entity {
         }
     }
 
-    public void update() {
+    public void getPlayerMineImage(){
+        try {
+            attackUp1 = javax.imageio.ImageIO.read(getClass().getResourceAsStream("/res/player/boy_attack_up_1.png"));
+            attackUp2 = javax.imageio.ImageIO.read(getClass().getResourceAsStream("/res/player/boy_attack_up_2.png"));
+            attackDown1 = javax.imageio.ImageIO.read(getClass().getResourceAsStream("/res/player/boy_attack_down_1.png"));
+            attackDown2 = javax.imageio.ImageIO.read(getClass().getResourceAsStream("/res/player/boy_attack_down_2.png"));
+            attackLeft1 = javax.imageio.ImageIO.read(getClass().getResourceAsStream("/res/player/boy_mine_left_1.png"));
+            attackLeft2 = javax.imageio.ImageIO.read(getClass().getResourceAsStream("/res/player/boy_mine_left_2.png"));
+            attackRight1 = javax.imageio.ImageIO.read(getClass().getResourceAsStream("/res/player/boy_attack_right_1.png"));
+            attackRight2 = javax.imageio.ImageIO.read(getClass().getResourceAsStream("/res/player/boy_attack_right_2.png"));
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
 
+    public void update() {
         // -------------------------
         // INVENTORY LOCK
         // -------------------------
@@ -315,6 +329,9 @@ public class Player extends Entity {
             );
 
             if (playerArea.intersects(itemArea)) {
+                if (item instanceof entity.tools.Stone_Pickaxe) {
+                    pickaxeLevel = Math.max(pickaxeLevel, 1);
+                }
                 gp.items[i] = null;
                 break;
             }

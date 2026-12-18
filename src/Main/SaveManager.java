@@ -60,7 +60,11 @@ public class SaveManager {
         props.setProperty("gold",      String.valueOf(Player.gold));
         props.setProperty("goldOre",      String.valueOf(Player.goldOre));
         props.setProperty("coal", String.valueOf(Player.coal));
-        
+
+        //player tools
+        props.setProperty("pickaxe", String.valueOf(Player.pickaxeLevel));
+
+
         props.setProperty("saveName",  name);
         props.setProperty("timestamp", new java.util.Date().toString());
 
@@ -131,6 +135,9 @@ public class SaveManager {
             Player.gold         = Integer.parseInt(props.getProperty("gold"));
             Player.goldOre      = Integer.parseInt(props.getProperty("goldOre"));
             Player.coal         = Integer.parseInt(props.getProperty("coal"));
+
+            //player tools
+            Player.pickaxeLevel = Integer.parseInt(props.getProperty("pickaxe", props.getProperty("pickaxeLevel", "1")));
 
             //load npc interaction flags
             Player.hasTalkedToBalin = Boolean.parseBoolean(props.getProperty("hasTalkedToBalin", "false"));

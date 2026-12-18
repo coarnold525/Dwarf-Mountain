@@ -22,7 +22,8 @@ public class UI {
     //inventory fields
     private static final int INV_COLS = 9;
     private static final int inventory_level = 1;
-    private static final int INV_SLOT_COUNT = INV_COLS * inventory_level; // init to 9 slots
+    // The inventory has one extra tool slot; the hotbar uses its first nine slots.
+    private static final int INV_SLOT_COUNT = INV_COLS * inventory_level + 1;
 
     private int[] slotItems;      // slotItems[slot] = index into names[]/itemIcons[], or -1 if empty
     private boolean slotsInit = false;
@@ -53,7 +54,7 @@ public class UI {
     private Rectangle craftButton;
 
     private Rectangle[] inventorySlotRects = new Rectangle[INV_SLOT_COUNT];
-    private String[] inventoryItemNames = {"Stone", "Wood","Coal", "Iron Ore", "Iron","Gold Ore", "Gold", "Furnace", "Stone Bed"};
+    private String[] inventoryItemNames = {"Stone", "Wood", "Coal", "Iron Ore", "Iron", "Gold Ore", "Gold", "Furnace", "Stone Bed", "Pickaxe"};
 
     // Each recipe: { {itemIconIndex, count}, ... }
     // itemIconIndex: 0=stone, 1=wood, 2=iron
@@ -94,25 +95,54 @@ public class UI {
     private void initInventorySlots() {
         slotItems = new int[INV_SLOT_COUNT];
         java.util.Arrays.fill(slotItems, -1);
-        for (int i = 0; i < inventoryItemNames.length; i++) {
-            slotItems[i] = i; // start each item type in its own default slot, in order
-        }
         slotsInit = true;
+        syncInventorySlots();
+    }
+
+    // Slots represent items the player currently owns. Empty item types take no space.
+    private void syncInventorySlots() {
+        if (slotItems == null) return;
+        int[] counts = updatedHave();
+        boolean[] present = new boolean[counts.length];
+
+        // Remove items that are no longer owned and any duplicate/invalid saved entries.
+        for (int slot = 0; slot < slotItems.length; slot++) {
+            int item = slotItems[slot];
+            if (item < 0) continue;
+            if (item >= counts.length || counts[item] <= 0 || present[item]) {
+                slotItems[slot] = -1;
+            } else {
+                present[item] = true;
+            }
+        }
+
+        // Put newly acquired item types in the first free slot.
+        for (int item = 0; item < counts.length; item++) {
+            if (counts[item] <= 0 || present[item]) continue;
+            for (int slot = 0; slot < slotItems.length; slot++) {
+                if (slotItems[slot] == -1) {
+                    slotItems[slot] = item;
+                    present[item] = true;
+                    break;
+                }
+            }
+        }
     }
 
 
 
     public static int[] updatedHave(){
         return new int[]{
-            Player.stone,
-            Player.wood,
-            Player.coal,
-            Player.ironOre,
-             Player.iron,
+                Player.stone,
+                Player.wood,
+                Player.coal,
+                Player.ironOre,
+                Player.iron,
              Player.goldOre,
              Player.gold,
              Player.furnace,
-             Player.stoneBed
+                Player.stoneBed,
+                Player.pickaxeLevel > 0 ? 1 : 0
         };
     }
 
@@ -159,15 +189,17 @@ public class UI {
 
     private void loadItemIcons() {
         String[] paths = {
-            "/res/objects/stone_pile.png",
-            "/res/objects/wood.png",
-            "/res/objects/coal.png",
-            "/res/objects/ironOre.png",
-            "/res/objects/iron.png",
-            "/res/objects/goldOre.png",
-            "/res/objects/gold.png",
-            "/res/objects/furnace.png",
-            "/res/objects/stoneBed.png"
+                "/res/objects/stone_pile.png",
+                "/res/objects/wood.png",
+                "/res/objects/coal.png",
+                "/res/objects/ironOre.png",
+                "/res/objects/iron.png",
+                "/res/objects/goldOre.png",
+                "/res/objects/gold.png",
+                "/res/objects/furnace.png",
+                "/res/objects/stoneBed.png",
+                //tools
+                "/res/tools/stone_pickaxe.png"
         };
         itemIcons = new BufferedImage[paths.length];
         for (int i = 0; i < paths.length; i++) {
@@ -261,6 +293,7 @@ public class UI {
         drawTabs(g2);
 
         if (!slotsInit) initInventorySlots();
+        syncInventorySlots();
 
         int startX = 70;
         int startY = 107;
@@ -587,6 +620,7 @@ public class UI {
     public void handleInventoryPress(int mx, int my) {
         if (gp.currentTab != ActiveTab.INVENTORY || inventorySlotRects == null) return;
         if (!slotsInit) initInventorySlots();
+        syncInventorySlots();
 
         for (int slot = 0; slot < inventorySlotRects.length; slot++) {
             if (inventorySlotRects[slot] != null && inventorySlotRects[slot].contains(mx, my)) {
@@ -647,11 +681,13 @@ public class UI {
     }
     public int[] getSlotItems() {
         if (!slotsInit) initInventorySlots();
+        syncInventorySlots();
         return slotItems;
     }
 
     public void drawHotbarItems(Graphics2D g2, int x, int y, int slotWidth, int slotHeight) {
         if (!slotsInit) initInventorySlots();
+        syncInventorySlots();
 
         int[] counts = updatedHave();
         for (int slot = 0; slot < INV_COLS; slot++) {
@@ -674,8 +710,20 @@ public class UI {
     }
 
     public void setSlotItems(int[] slots) {
-        slotItems = slots.clone();
+        slotItems = new int[INV_SLOT_COUNT];
+        java.util.Arrays.fill(slotItems, -1);
+        int[] counts = updatedHave();
+        boolean[] present = new boolean[counts.length];
+        int nextSlot = 0;
+        // Compact legacy layouts that reserved slots for item types the player did not own.
+        for (int item : slots) {
+            if (item < 0 || item >= counts.length || counts[item] <= 0 || present[item]) continue;
+            slotItems[nextSlot++] = item;
+            present[item] = true;
+            if (nextSlot == slotItems.length) break;
+        }
         slotsInit = true;
+        syncInventorySlots();
     }
 
     public void resetInventoryLayout() {
