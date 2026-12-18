@@ -33,4 +33,11 @@ public class Entity {
     public int attackCounter = 0;
     public int attackDuration = 20;  // frames
     public int attackCooldown = 25;  // frames
+
+    //mining
+    public boolean mining = false;
+    public Rectangle mineArea = new Rectangle(0,0,0,0);
+    public int mineCounter = 0;
+    public int mineDuration = 20;  // frames
+    public int mineCooldown = 25;  // frames
 }

@@ -9,6 +9,11 @@ import java.awt.image.BufferedImage;
 
 public class Player extends Entity {
 
+    // Mining sprites stay separate so loading them does not replace the attack sprites.
+    private BufferedImage mineUp1, mineUp2, mineDown1, mineDown2;
+    private BufferedImage mineLeft1, mineLeft2, mineRight1, mineRight2;
+    private static final int PICKAXE_ITEM_INDEX = 9;
+
     GamePanel gp;
     KeyHandler keyH;
 
@@ -67,6 +72,7 @@ public class Player extends Entity {
         setDefaultValues();
         getPlayerImage();
         getPlayerAttackImage();
+        getPlayerMineImage();
     }
 
     public void setDefaultValues() {
@@ -109,14 +115,15 @@ public class Player extends Entity {
 
     public void getPlayerMineImage(){
         try {
-            attackUp1 = javax.imageio.ImageIO.read(getClass().getResourceAsStream("/res/player/boy_attack_up_1.png"));
-            attackUp2 = javax.imageio.ImageIO.read(getClass().getResourceAsStream("/res/player/boy_attack_up_2.png"));
-            attackDown1 = javax.imageio.ImageIO.read(getClass().getResourceAsStream("/res/player/boy_attack_down_1.png"));
-            attackDown2 = javax.imageio.ImageIO.read(getClass().getResourceAsStream("/res/player/boy_attack_down_2.png"));
-            attackLeft1 = javax.imageio.ImageIO.read(getClass().getResourceAsStream("/res/player/boy_mine_left_1.png"));
-            attackLeft2 = javax.imageio.ImageIO.read(getClass().getResourceAsStream("/res/player/boy_mine_left_2.png"));
-            attackRight1 = javax.imageio.ImageIO.read(getClass().getResourceAsStream("/res/player/boy_attack_right_1.png"));
-            attackRight2 = javax.imageio.ImageIO.read(getClass().getResourceAsStream("/res/player/boy_attack_right_2.png"));
+            // Reuse the attack frames as fallbacks until mining sprites exist for each direction.
+            mineUp1 = attackUp1;
+            mineUp2 = attackUp2;
+            mineDown1 = attackDown1;
+            mineDown2 = attackDown2;
+            mineLeft1 = javax.imageio.ImageIO.read(getClass().getResourceAsStream("/res/player/boy_mine_left_1.png"));
+            mineLeft2 = javax.imageio.ImageIO.read(getClass().getResourceAsStream("/res/player/boy_mine_left_2.png"));
+            mineRight1 = attackRight1;
+            mineRight2 = attackRight2;
         } catch (Exception e) {
             e.printStackTrace();
         }
@@ -128,7 +135,7 @@ public class Player extends Entity {
         // -------------------------
         if (gp.currentTab == ActiveTab.INVENTORY) {
             if (keyH.invPressed) {
-                System.out.println("Player paused");
+//                System.out.println("Player paused");
                 gp.currentTab = ActiveTab.CLOSED;
                 keyH.invPressed = false;
             }
@@ -169,11 +176,35 @@ public class Player extends Entity {
             return;
         }
 
-        // -------------------------
-        // break tile
-        // -------------------------
+        //mine
+        if(mining){
+            mineCounter++;
+            if(mineCounter > 5 && mineCounter < 15){
+                spriteNum = 2;
+            }
+            if(mineCounter >= mineDuration){
+                mining = false;
+                mineCounter = 0;
+                spriteNum = 1;
+            }
+            return;
+        }
+        // Break the facing tile. The selected hotbar item decides which animation plays.
         if (keyH.attackPressed) {
-            attacking = true;
+            int[] hotbarItems = gp.ui.getSlotItems();
+            boolean pickaxeSelected = currentHotbarSlot >= 0
+                    && currentHotbarSlot < 9
+                    && currentHotbarSlot < hotbarItems.length
+                    && hotbarItems[currentHotbarSlot] == PICKAXE_ITEM_INDEX;
+
+            if (pickaxeSelected) {
+                mining = true;
+                mineCounter = 0;
+            }
+//            else {
+//                attacking = true;
+//                attackCounter = 0;
+//            }
             spriteCounter = 0;
             spriteNum = 1;
             performBreak();
@@ -249,24 +280,33 @@ public class Player extends Entity {
         int drawWidth = gp.tileSize;
         int drawHeight = gp.tileSize;
 
-        if (attacking) {
+        if (attacking || mining) {
+            boolean useMineFrames = mining;
             switch (direction) {
                 case "up":
-                    image = (spriteNum == 1) ? attackUp1 : attackUp2;
+                    image = useMineFrames
+                            ? (spriteNum == 1 ? mineUp1 : mineUp2)
+                            : (spriteNum == 1 ? attackUp1 : attackUp2);
                     drawY -= gp.tileSize;
                     drawHeight = gp.tileSize * 2;
                     break;
                 case "down":
-                    image = (spriteNum == 1) ? attackDown1 : attackDown2;
+                    image = useMineFrames
+                            ? (spriteNum == 1 ? mineDown1 : mineDown2)
+                            : (spriteNum == 1 ? attackDown1 : attackDown2);
                     drawHeight = gp.tileSize * 2;
                     break;
                 case "left":
-                    image = (spriteNum == 1) ? attackLeft1 : attackLeft2;
+                    image = useMineFrames
+                            ? (spriteNum == 1 ? mineLeft1 : mineLeft2)
+                            : (spriteNum == 1 ? attackLeft1 : attackLeft2);
                     drawX -= gp.tileSize;
                     drawWidth = gp.tileSize * 2;
                     break;
                 case "right":
-                    image = (spriteNum == 1) ? attackRight1 : attackRight2;
+                    image = useMineFrames
+                            ? (spriteNum == 1 ? mineRight1 : mineRight2)
+                            : (spriteNum == 1 ? attackRight1 : attackRight2);
                     drawWidth = gp.tileSize * 2;
                     break;
             }
